@@ -50,6 +50,8 @@ export interface PlaySegment {
   direction?: 1 | -1 | null
   /** Surcharge retirée par un 6 seul. */
   surchargeRemoved?: number | null
+  /** Pose invalide : le joueur a pris 1 surcharge pour poser ces cartes. */
+  penalty?: boolean
   /** L'effet touche tous les autres joueurs (8, 10) : « pour tous ! » au lieu de la liste. */
   targetAll?: boolean
   /** Nombre de cartes piochées / surcharges subies par chaque cible (8, 9, 10). */
@@ -854,9 +856,16 @@ export function playCards(game: GameState, playerIndex: number, cardIds: string[
     power: playedCard.power ?? null,
     value: playedCard.type === CARD_TYPES.NUMBER ? playedCard.value! : null,
   }
+  const playRecord = describePlay(player, selectedCards, game)
+  if (useSurcharge) {
+    playRecord.penalty = true
+    // La surcharge de pénalité peut à elle seule déclencher une surcharge maximale
+    playRecord.consequences = computeConsequences(game.players, nextGame.players, game.rules)
+      .filter((consequence) => typeof consequence !== 'string' && consequence.kind === 'max-surcharge')
+  }
   const playHistory = [
     ...(game.playHistory ?? []),
-    describePlay(player, selectedCards, game),
+    playRecord,
   ]
   const pendingEffectBase = {
     playerIndex,
@@ -1551,6 +1560,7 @@ function mergeReplayIntoHistory(game: GameState, targetIndex: number): GameState
         threatChoice: replay.threatChoice,
         direction: replay.direction,
         surchargeRemoved: replay.surchargeRemoved,
+        penalty: replay.penalty,
       },
       ...(replay.replays ?? []),
     ],

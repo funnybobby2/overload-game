@@ -114,3 +114,34 @@ test('jouer un 4 de la couleur courante ouvre le choix de couleur sans surcharge
   await expect(page.getByRole('meter', { name: 'Jauge de Vous' })).toHaveAttribute('aria-valuenow', '0')
   await expect(page.getByRole('group', { name: 'Choisir la couleur active' })).toBeVisible()
 })
+
+test('après un 4 qui change la couleur, poser l\'ancienne couleur coûte une surcharge, visible dans l\'historique', async ({ page }) => {
+  await page.goto('/')
+  await page.waitForFunction(() => typeof window.__testSetup === 'function')
+
+  // Vous posez un 4 rose et choisissez le gris : le 9 rose de Joueur 2 devient une pose invalide.
+  await page.evaluate(() => {
+    window.__testSetup({
+      playerCount: 2,
+      activeColor: 'pink',
+      revealedCard: { type: 'overload' },
+      discardPile: [{ color: 'pink', value: 6 }],
+      players: [
+        { gauge: 0, hand: [{ color: 'pink', value: 4 }, { color: 'blue', value: 2 }, { color: 'red', value: 7 }] },
+        { gauge: 0, hand: [{ color: 'pink', value: 9 }, { color: 'yellow', value: 2 }, { color: 'red', value: 1 }] },
+      ],
+      currentPlayerIndex: 0,
+    })
+  })
+
+  await page.getByRole('button', { name: '4 rose' }).click()
+  await page.getByRole('button', { name: 'Jouer la carte', exact: true }).click()
+  await page.getByRole('group').getByRole('button', { name: /gris/i }).click()
+  await page.getByRole('button', { name: 'Suivant' }).click()
+
+  await expect(page.getByRole('meter', { name: 'Jauge de Joueur 2' })).toHaveAttribute('aria-valuenow', '1')
+  await expect(
+    page.locator('.play-history-entry', { hasText: 'Joueur 2' })
+      .getByRole('img', { name: 'pose invalide : +1 surcharge' }),
+  ).toBeVisible()
+})

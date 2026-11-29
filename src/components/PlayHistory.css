@@ -197,3 +197,17 @@
   align-items: center;
   gap: 3px;
 }
+
+/* Pénalité de pose invalide, accolée aux cartes jouées */
+.play-history-penalty {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0 4px;
+  border: 1px solid rgba(245, 197, 66, 0.55);
+  border-radius: 999px;
+  color: #f5c542;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 15px;
+}

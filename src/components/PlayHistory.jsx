@@ -250,6 +250,17 @@ export default function PlayHistory({ playHistory }) {
                         <span className="play-history-cards">
                           {segment.cards.map((card) => <MiniCard key={card.id} card={card} />)}
                         </span>
+                        {segment.penalty && (
+                          <span
+                            className="play-history-penalty"
+                            role="img"
+                            aria-label="pose invalide : +1 surcharge"
+                            title="Pose invalide : +1 surcharge"
+                          >
+                            +1
+                            <img src="./eclair.png" alt="" className="play-history-icon" />
+                          </span>
+                        )}
                         {effect}
                         {triggersReplay && !replayFirst && (
                           <>

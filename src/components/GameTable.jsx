@@ -4,6 +4,7 @@ import { faUser, faShieldHalved } from '@fortawesome/free-solid-svg-icons'
 import { CARD_COLORS } from '../data/cards.ts'
 import { isCriticalState, MAX_GAUGE } from '../data/game.ts'
 import { OpponentCard, RevealedCard } from './Card.jsx'
+import ComboCallout from './ComboCallout.jsx'
 
 export default function GameTable({
   game,
@@ -12,6 +13,7 @@ export default function GameTable({
   isChoosingTarget,
   isChaosHumanPick,
   chaosNeighborIndex,
+  comboCallout,
   onNextRound,
   onTargetPlayer,
   onChaosCardPick,
@@ -29,6 +31,7 @@ export default function GameTable({
 
   return (
     <div className="table-stage">
+      <ComboCallout callout={comboCallout} />
       {botError && (
         <span className="bot-error" role="alert">{botError}</span>
       )}

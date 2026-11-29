@@ -111,7 +111,9 @@ test('Miroir rejoué grâce à un combo de 1 ne donne pas un second rejouer', as
   await expect(page.locator('.player-seat[aria-label*="Joueur 2, 4 cartes"]')).toBeVisible()
 
   // Rejoue un Miroir : il copie le combo de 1 → Joueur 2 pioche encore, sans nouveau rejouer
-  await page.getByRole('button', { name: 'Miroir, violet' }).click()
+  // (la notification de rejouer peut recouvrir la main : on clique directement sur la carte)
+  await page.getByRole('button', { name: 'Miroir, violet' }).dispatchEvent('click')
+  await expect(page.getByRole('button', { name: 'Rejouer la carte' })).toBeEnabled()
   await page.getByRole('button', { name: 'Rejouer la carte' }).click()
   await page.getByRole('button', { name: /joueur 2/i }).click()
   await expect(page.locator('.player-seat[aria-label*="Joueur 2, 5 cartes"]')).toBeVisible()

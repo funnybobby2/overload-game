@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { CARD_COLORS, CARD_TYPES } from './data/cards.ts'
 import {
   DEFAULT_RULES,
@@ -56,6 +56,8 @@ function App() {
   const [selectedCardIds, setSelectedCardIds] = useState([])
   const [playError, setPlayError] = useState('')
   const [botError, setBotError] = useState('')
+  const [comboCallout, setComboCallout] = useState(null)
+  const comboCalloutTimer = useRef(null)
   const [autoPlay, setAutoPlay] = useState(false)
   const [deckError, setDeckError] = useState(null)
   const [rules, setRules] = useState(DEFAULT_RULES)
@@ -101,6 +103,7 @@ function App() {
     try {
       const botIndex = currentGame.currentPlayerIndex
       const nextGame = playBotTurn(currentGame, botIndex)
+      announceBotCombo(currentGame, nextGame, botIndex)
       setBotError('')
       setSelectedCardIds([])
 
@@ -117,6 +120,26 @@ function App() {
         )
       }
     }
+  }
+
+  // Bulle « Combo de X ! » quand un bot pose un combo (y compris en rejouant après un 1).
+  function announceBotCombo(before, after, botIndex) {
+    const lastIndex = before.playHistory.length - 1
+    const previousReplays = before.playHistory[lastIndex]?.replays?.length ?? 0
+    const segments = after.playHistory.flatMap((entry, index) => {
+      if (index > lastIndex) return [entry, ...(entry.replays ?? [])]
+      if (index === lastIndex) return (entry.replays ?? []).slice(previousReplays)
+      return []
+    })
+    const combo = segments.find((segment) => segment.cards.length > 1)
+    if (!combo) return
+    window.clearTimeout(comboCalloutTimer.current)
+    setComboCallout({
+      key: Date.now(),
+      value: combo.cards[0].value,
+      playerName: after.players[botIndex].name,
+    })
+    comboCalloutTimer.current = window.setTimeout(() => setComboCallout(null), 2600)
   }
 
   function handleNextBot() {
@@ -488,6 +511,7 @@ function App() {
             isChoosingTarget={isChoosingTarget}
             isChaosHumanPick={isChaosHumanPick}
             chaosNeighborIndex={chaosNeighborIndex}
+            comboCallout={comboCallout}
             onNextRound={() => {
               setGame(startNextRound(game))
               setBotError('')
